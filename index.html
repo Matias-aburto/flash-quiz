@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧠 Quiz Cultura General</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+        }
+        
+        body {
+            background: hsl(222.2 84% 4.9%);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+    <!-- Menú Principal -->
+    <div id="menu" class="bg-white dark:bg-gray-950 rounded-lg border border-gray-200 dark:border-gray-800 shadow-lg max-w-3xl w-full p-8 md:p-10 text-center">
+        <h1 class="text-3xl md:text-4xl font-bold tracking-tight mb-8 text-gray-900 dark:text-gray-50">🧠 Juegos de Cultura General</h1>
+        <div class="flex flex-col gap-4">
+            <button 
+                onclick="showGame('quiz')"
+                class="flex flex-col items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 min-h-16 px-4 py-4 text-base md:text-lg bg-blue-600 hover:bg-blue-700 text-white shadow-md">
+                <span>📚 Quiz Pregunta/Respuesta</span>
+                <span class="text-xs md:text-sm opacity-90 mt-1">(250+ preguntas con dificultades)</span>
+            </button>
+            <button 
+                onclick="showGame('truefalse')"
+                class="flex flex-col items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 min-h-16 px-4 py-4 text-base md:text-lg bg-purple-600 hover:bg-purple-700 text-white shadow-md">
+                <span>✅ Verdadero/Falso</span>
+                <span class="text-xs md:text-sm opacity-90 mt-1">(200+ preguntas con dificultades)</span>
+            </button>
+            <button 
+                onclick="showGame('challenge')"
+                class="flex flex-col items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 min-h-16 px-4 py-4 text-base md:text-lg bg-orange-600 hover:bg-orange-700 text-white shadow-md">
+                <span>🇨🇱 Desafío Chileno</span>
+                <span class="text-xs md:text-sm opacity-90 mt-1">(Desafíos de cultura chilena)</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Juego Quiz -->
+    <div id="quiz-game" class="bg-white dark:bg-gray-950 rounded-lg border border-gray-200 dark:border-gray-800 shadow-lg max-w-3xl w-full p-8 md:p-10 text-center hidden">
+        <div class="flex justify-between items-center mb-4">
+            <button 
+                onclick="showMenu()"
+                class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-50">
+                ← Volver al menú
+            </button>
+            <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-50">📚 Quiz</h1>
+            <div class="w-24"></div>
+        </div>
+        <div class="mb-6">
+            <label class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">Selecciona dificultad:</label>
+            <div class="flex gap-2 justify-center">
+                <button id="quiz-diff-easy" onclick="selectDifficulty('quiz', 'easy')" class="px-4 py-2 rounded-md text-sm font-medium bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-800 border border-green-300 dark:border-green-700">
+                    🟢 Baja
+                </button>
+                <button id="quiz-diff-medium" onclick="selectDifficulty('quiz', 'medium')" class="px-4 py-2 rounded-md text-sm font-medium bg-yellow-100 dark:bg-yellow-900 text-yellow-700 dark:text-yellow-300 hover:bg-yellow-200 dark:hover:bg-yellow-800 border border-yellow-300 dark:border-yellow-700">
+                    🟡 Media
+                </button>
+                <button id="quiz-diff-hard" onclick="selectDifficulty('quiz', 'hard')" class="px-4 py-2 rounded-md text-sm font-medium bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300 hover:bg-red-200 dark:hover:bg-red-800 border border-red-300 dark:border-red-700">
+                    🔴 Alta
+                </button>
+            </div>
+        </div>
+        <div id="quiz-counter" class="text-sm font-medium mb-8 text-blue-600 dark:text-blue-400">
+            <span id="quiz-counterText">Selecciona una dificultad</span>
+        </div>
+        
+        <div class="min-h-[200px] flex flex-col items-center justify-center mb-8 p-8 bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800">
+            <div id="quiz-question" class="text-xl md:text-2xl font-medium text-gray-500 dark:text-gray-400 leading-relaxed text-center">
+                Haz clic en "Pregunta Aleatoria" para comenzar
+            </div>
+            <div id="quiz-answer" class="mt-6 text-lg md:text-xl font-semibold text-green-600 dark:text-green-400 p-4 bg-green-50 dark:bg-green-950 rounded-md border border-green-200 dark:border-green-800 hidden text-center w-full"></div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+            <button 
+                id="quiz-btnRandom"
+                onclick="showRandomQuestion()"
+                class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-12 px-8 py-6 text-base md:text-lg min-w-[200px] bg-blue-600 hover:bg-blue-700 text-white shadow-md">
+                Pregunta Aleatoria
+            </button>
+            <button 
+                id="quiz-btnAnswer"
+                onclick="showAnswer()"
+                disabled
+                class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-green-600 text-white hover:bg-green-700 h-11 px-6 py-5 shadow-md disabled:bg-gray-400 disabled:cursor-not-allowed">
+                Ver Respuesta
+            </button>
+        </div>
+    </div>
+
+    <!-- Juego Verdadero/Falso -->
+    <div id="truefalse-game" class="bg-white dark:bg-gray-950 rounded-lg border border-gray-200 dark:border-gray-800 shadow-lg max-w-3xl w-full p-8 md:p-10 text-center hidden">
+        <div class="flex justify-between items-center mb-4">
+            <button 
+                onclick="showMenu()"
+                class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-50">
+                ← Volver al menú
+            </button>
+            <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-50">✅ Verdadero/Falso</h1>
+            <div class="w-24"></div>
+        </div>
+        <div class="mb-6">
+            <label class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">Selecciona dificultad:</label>
+            <div class="flex gap-2 justify-center">
+                <button id="tf-diff-easy" onclick="selectDifficulty('tf', 'easy')" class="px-4 py-2 rounded-md text-sm font-medium bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-800 border border-green-300 dark:border-green-700">
+                    🟢 Baja
+                </button>
+                <button id="tf-diff-medium" onclick="selectDifficulty('tf', 'medium')" class="px-4 py-2 rounded-md text-sm font-medium bg-yellow-100 dark:bg-yellow-900 text-yellow-700 dark:text-yellow-300 hover:bg-yellow-200 dark:hover:bg-yellow-800 border border-yellow-300 dark:border-yellow-700">
+                    🟡 Media
+                </button>
+                <button id="tf-diff-hard" onclick="selectDifficulty('tf', 'hard')" class="px-4 py-2 rounded-md text-sm font-medium bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300 hover:bg-red-200 dark:hover:bg-red-800 border border-red-300 dark:border-red-700">
+                    🔴 Alta
+                </button>
+            </div>
+        </div>
+        <div id="tf-counter" class="text-sm font-medium mb-8 text-purple-600 dark:text-purple-400">
+            <span id="tf-counterText">Selecciona una dificultad</span>
+        </div>
+        
+        <div class="min-h-[200px] flex flex-col items-center justify-center mb-8 p-8 bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800">
+            <div id="tf-question" class="text-xl md:text-2xl font-medium text-gray-500 dark:text-gray-400 leading-relaxed text-center">
+                Haz clic en "Pregunta Aleatoria" para comenzar
+            </div>
+            <div id="tf-result" class="mt-6 text-lg md:text-xl font-semibold p-4 rounded-md border hidden text-center w-full"></div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-4 justify-center items-center mb-4">
+            <button 
+                id="tf-btnRandom"
+                onclick="showRandomTrueFalse()"
+                class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-12 px-8 py-6 text-base md:text-lg min-w-[200px] bg-purple-600 hover:bg-purple-700 text-white shadow-md">
+                Pregunta Aleatoria
+            </button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+            <button 
+                id="tf-btnTrue"
+                onclick="answerTrueFalse(true)"
+                disabled
+                class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-green-600 text-white hover:bg-green-700 h-16 px-12 text-lg shadow-md disabled:bg-gray-400 disabled:cursor-not-allowed min-w-[150px]">
+                ✅ Verdadero
+            </button>
+            <button 
+                id="tf-btnFalse"
+                onclick="answerTrueFalse(false)"
+                disabled
+                class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-red-600 text-white hover:bg-red-700 h-16 px-12 text-lg shadow-md disabled:bg-gray-400 disabled:cursor-not-allowed min-w-[150px]">
+                ❌ Falso
+            </button>
+        </div>
+    </div>
+
+    <!-- Juego Desafío Chileno -->
+    <div id="challenge-game" class="bg-white dark:bg-gray-950 rounded-lg border border-gray-200 dark:border-gray-800 shadow-lg max-w-3xl w-full p-8 md:p-10 text-center hidden">
+        <div class="flex justify-between items-center mb-4">
+            <button 
+                onclick="showMenu()"
+                class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-50">
+                ← Volver al menú
+            </button>
+            <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-50">🇨🇱 Desafío Chileno</h1>
+            <div class="w-24"></div>
+        </div>
+        <div id="challenge-counter" class="text-sm font-medium mb-8 text-orange-600 dark:text-orange-400">
+            <span id="challenge-counterText">Selecciona una dificultad</span>
+        </div>
+        
+        <div class="mb-6">
+            <label class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">Selecciona dificultad:</label>
+            <div class="flex gap-2 justify-center">
+                <button id="challenge-diff-easy" onclick="selectDifficulty('challenge', 'easy')" class="px-4 py-2 rounded-md text-sm font-medium bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-800 border border-green-300 dark:border-green-700">
+                    🟢 Baja
+                </button>
+                <button id="challenge-diff-medium" onclick="selectDifficulty('challenge', 'medium')" class="px-4 py-2 rounded-md text-sm font-medium bg-yellow-100 dark:bg-yellow-900 text-yellow-700 dark:text-yellow-300 hover:bg-yellow-200 dark:hover:bg-yellow-800 border border-yellow-300 dark:border-yellow-700">
+                    🟡 Media
+                </button>
+                <button id="challenge-diff-hard" onclick="selectDifficulty('challenge', 'hard')" class="px-4 py-2 rounded-md text-sm font-medium bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300 hover:bg-red-200 dark:hover:bg-red-800 border border-red-300 dark:border-red-700">
+                    🔴 Alta
+                </button>
+            </div>
+        </div>
+        
+        <div class="min-h-[200px] flex flex-col items-center justify-center mb-8 p-8 bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800">
+            <div id="challenge-question" class="text-xl md:text-2xl font-medium text-gray-500 dark:text-gray-400 leading-relaxed text-center">
+                Haz clic en "Desafío Aleatorio" para comenzar
+            </div>
+            <div id="challenge-answer" class="mt-6 text-lg md:text-xl font-semibold text-blue-600 dark:text-blue-400 p-4 bg-blue-50 dark:bg-blue-950 rounded-md border border-blue-200 dark:border-blue-800 hidden text-center w-full"></div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+            <button 
+                id="challenge-btnRandom"
+                onclick="showRandomChallenge()"
+                class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-12 px-8 py-6 text-base md:text-lg min-w-[200px] bg-orange-600 hover:bg-orange-700 text-white shadow-md">
+                Desafío Aleatorio
+            </button>
+            <button 
+                id="challenge-btnAnswer"
+                onclick="showChallengeAnswer()"
+                disabled
+                class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-blue-600 text-white hover:bg-blue-700 h-11 px-6 py-5 shadow-md disabled:bg-gray-400 disabled:cursor-not-allowed">
+                Ver Respuestas
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            "¿Cuál es el río más largo del mundo?",
+            "¿En qué país se encuentra la Torre Eiffel?",
+            "¿Quién pintó La Mona Lisa?",
+            "¿Cuál es el planeta más grande del sistema solar?",
+            "¿En qué año llegó el hombre a la Luna?",
+            "¿Cuál es la capital de Canadá?",
+            "¿Cuántos continentes hay en el mundo?",
+            "¿Qué idioma tiene más hablantes nativos?",
+            "¿Cuál es el océano más grande?",
+            "¿Quién escribió Don Quijote de la Mancha?",
+            "¿Cuál es el metal cuyo símbolo químico es Au?",
+            "¿En qué país se originaron los Juegos Olímpicos?",
+            "¿Cuál es el hueso más largo del cuerpo humano?",
+            "¿Qué país tiene forma de bota?",
+            "¿Cuál es la capital de Australia?",
+            "¿Quién fue el primer presidente de Estados Unidos?",
+            "¿Qué instrumento musical tiene teclas, cuerdas y pedales?",
+            "¿Cuál es el animal terrestre más grande?",
+            "¿En qué continente se encuentra Egipto?",
+            "¿Cuál es el idioma oficial de Brasil?",
+            "¿Qué gas necesitan las plantas para hacer la fotosíntesis?",
+            "¿Cuántos lados tiene un hexágono?",
+            "¿Quién formuló la teoría de la relatividad?",
+            "¿Cuál es la moneda oficial de Japón?",
+            "¿Qué país ganó el Mundial de fútbol en 2010?",
+            "¿Cuál es la capital de Argentina?",
+            "¿Qué órgano del cuerpo humano bombea la sangre?",
+            "¿Qué elemento químico tiene el símbolo O?",
+            "¿En qué ciudad se encuentra el Coliseo?",
+            "¿Cuál es la montaña más alta del mundo?",
+            "¿Qué escritor creó a Sherlock Holmes?",
+            "¿Cuántos planetas tiene el sistema solar?",
+            "¿Qué país tiene la mayor población del mundo?",
+            "¿Qué ciencia estudia los seres vivos?",
+            "¿Cuál es el país más grande del mundo por superficie?",
+            "¿En qué año comenzó la Segunda Guerra Mundial?",
+            "¿Qué sentido nos permite percibir los sonidos?",
+            "¿Cuál es la capital de México?",
+            "¿Qué deporte practica Lionel Messi?",
+            "¿Cuál es el idioma más hablado del mundo?",
+            "¿Qué aparato se usa para medir la temperatura?",
+            "¿Cuál es el desierto más grande del mundo?",
+            "¿Qué país es famoso por sus pirámides?",
+            "¿Cuántas horas tiene un día?",
+            "¿Quién escribió Romeo y Julieta?",
+            "¿Qué planeta es conocido como el planeta rojo?",
+            "¿Cuál es la capital de Francia?",
+            "¿Qué órgano controla el sistema nervioso?",
+            "¿Qué país tiene la ciudad de Tokio?",
+            "¿Cuántos minutos tiene una hora?",
+            "¿Cuál es la capital de España?",
+            "¿Qué animal es el rey de la selva?",
+            "¿En qué año cayó el Muro de Berlín?",
+            "¿Cuál es el metal más abundante en la corteza terrestre?",
+            "¿Qué escritor escribió Cien años de soledad?",
+            "¿Cuál es el país más pequeño del mundo?",
+            "¿Qué planeta está más cerca del Sol?",
+            "¿Quién compuso La Flauta Mágica?",
+            "¿Cuál es la capital de Chile?",
+            "¿Qué gas forma la mayor parte de la atmósfera terrestre?",
+            "¿En qué país se encuentra Machu Picchu?",
+            "¿Cuántos corazones tiene un pulpo?",
+            "¿Quién pintó La noche estrellada?",
+            "¿Cuál es el lago más grande del mundo?",
+            "¿Qué idioma se habla en Suiza?",
+            "¿En qué año se fundó Google?",
+            "¿Cuál es la capital de Colombia?",
+            "¿Qué elemento químico tiene el símbolo Fe?",
+            "¿Quién escribió El Principito?",
+            "¿Cuál es el río más largo de Europa?",
+            "¿En qué país se encuentra el Big Ben?",
+            "¿Cuántos huesos tiene el cuerpo humano adulto?",
+            "¿Quién fue el primer ser humano en el espacio?",
+            "¿Cuál es la capital de Perú?",
+            "¿Qué instrumento musical tiene 88 teclas?",
+            "¿En qué continente se encuentra Madagascar?",
+            "¿Cuál es el metal más pesado?",
+            "¿Quién escribió 1984?",
+            "¿Qué país es conocido como la Tierra del Sol Naciente?",
+            "¿Cuál es la capital de Venezuela?",
+            "¿Qué gas es necesario para la respiración?",
+            "¿En qué año terminó la Primera Guerra Mundial?",
+            "¿Cuál es el animal más rápido del mundo?",
+            "¿Quién pintó Los girasoles?",
+            "¿Qué país tiene la bandera con una hoja de arce?",
+            "¿Cuál es la capital de Ecuador?",
+            "¿Qué elemento químico tiene el símbolo H?",
+            "¿Quién escribió El Quijote?",
+            "¿Cuál es el océano más pequeño?",
+            "¿Qué país tiene la mayor cantidad de islas?",
+            "¿Cuántos días tiene un año bisiesto?",
+            "¿Quién fue el primer hombre en pisar la Luna?",
+            "¿Cuál es la capital de Uruguay?",
+            "¿Qué instrumento musical es el más grande de la orquesta?",
+            "¿En qué país se encuentra el Taj Mahal?",
+            "¿Cuál es el metal más ligero?",
+            "¿Quién escribió La Odisea?",
+            "¿Qué planeta tiene anillos visibles?",
+            "¿Cuál es la capital de Paraguay?",
+            "¿Cuál es la capital de Bolivia?",
+            "¿Qué país tiene la forma de un bumerán?",
+            "¿Cuál es el país más poblado de África?",
+            "¿Qué escritor escribió El Aleph?",
+            "¿En qué año se inventó la imprenta?",
+            "¿Cuál es la capital de Costa Rica?",
+            "¿Qué elemento químico tiene el símbolo Na?",
+            "¿Quién pintó Las Meninas?",
+            "¿Cuál es el río más largo de África?",
+            "¿En qué país se encuentra el Cristo Redentor?",
+            "¿Qué instrumento musical tiene 6 cuerdas?",
+            "¿Cuál es la capital de Panamá?",
+            "¿Quién escribió La Divina Comedia?",
+            "¿Qué país tiene la forma de un zapato?",
+            "¿Cuál es el metal cuyo símbolo químico es Ag?",
+            "¿En qué año se descubrió América?",
+            "¿Cuál es la capital de República Dominicana?",
+            "¿Qué planeta es conocido como el planeta azul?",
+            "¿Quién compuso Las cuatro estaciones?",
+            "¿Cuál es el país más pequeño de América del Sur?",
+            "¿Qué gas es el más abundante en el universo?",
+            "¿En qué país se encuentra la Estatua de la Libertad?",
+            "¿Cuál es la capital de Guatemala?",
+            "¿Qué escritor escribió El retrato de Dorian Gray?",
+            "¿Cuántos dientes tiene un adulto?",
+            "¿Cuál es la capital de Honduras?",
+            "¿Qué elemento químico tiene el símbolo Cu?",
+            "¿Quién pintó La persistencia de la memoria?",
+            "¿Cuál es el país más grande de América del Sur?",
+            "¿En qué año comenzó la Primera Guerra Mundial?",
+            "¿Cuál es la capital de Nicaragua?",
+            "¿Qué instrumento musical es de viento y tiene llaves?",
+            "¿Quién escribió Crimen y castigo?",
+            "¿Cuál es el océano más profundo?",
+            "¿Qué país tiene la bandera con una cruz blanca?",
+            "¿Cuál es la capital de El Salvador?",
+            "¿Qué elemento químico tiene el símbolo K?",
+            "¿Quién compuso La Novena Sinfonía?",
+            "¿Cuál es el país más pequeño de Europa?",
+            "¿En qué año se fundó Facebook?",
+            "¿Cuál es la capital de Cuba?",
+            "¿Qué escritor escribió El extranjero?",
+            "¿Cuántos músculos tiene el cuerpo humano?",
+            "¿Cuál es la capital de Puerto Rico?",
+            "¿Qué planeta tiene el día más largo?",
+            "¿Quién pintó El grito?",
+            "¿Cuál es el país más grande de África?",
+            "¿Qué elemento químico tiene el símbolo Ca?",
+            "¿Cuál es la capital de Jamaica?",
+            "¿Qué escritor escribió El nombre de la rosa?",
+            "¿En qué año se fundó Microsoft?"
+        ];
+
+        const answers = [
+            "El Amazonas",
+            "Francia",
+            "Leonardo da Vinci",
+            "Júpiter",
+            "1969",
+            "Ottawa",
+            "7",
+            "Chino mandarín",
+            "Océano Pacífico",
+            "Miguel de Cervantes",
+            "Oro",
+            "Grecia",
+            "Fémur",
+            "Italia",
+            "Canberra",
+            "George Washington",
+            "Piano",
+            "Elefante",
+            "África",
+            "Portugués",
+            "Dióxido de carbono",
+            "6",
+            "Albert Einstein",
+            "Yen",
+            "España",
+            "Buenos Aires",
+            "Corazón",
+            "Oxígeno",
+            "Roma",
+            "Monte Everest",
+            "Arthur Conan Doyle",
+            "8",
+            "China",
+            "Biología",
+            "Rusia",
+            "1939",
+            "El oído",
+            "Ciudad de México",
+            "Fútbol",
+            "Inglés",
+            "Termómetro",
+            "Desierto del Sahara",
+            "Egipto",
+            "24",
+            "William Shakespeare",
+            "Marte",
+            "París",
+            "Cerebro",
+            "Japón",
+            "60",
+            "Madrid",
+            "León",
+            "1989",
+            "Aluminio",
+            "Gabriel García Márquez",
+            "Vaticano",
+            "Mercurio",
+            "Wolfgang Amadeus Mozart",
+            "Santiago",
+            "Nitrógeno",
+            "Perú",
+            "3",
+            "Vincent van Gogh",
+            "Mar Caspio",
+            "Alemán, francés, italiano y romanche",
+            "1998",
+            "Bogotá",
+            "Hierro",
+            "Antoine de Saint-Exupéry",
+            "Volga",
+            "Reino Unido",
+            "206",
+            "Yuri Gagarin",
+            "Lima",
+            "Piano",
+            "África",
+            "Osmio",
+            "George Orwell",
+            "Japón",
+            "Caracas",
+            "Oxígeno",
+            "1918",
+            "Guepardo",
+            "Vincent van Gogh",
+            "Canadá",
+            "Quito",
+            "Hidrógeno",
+            "Miguel de Cervantes",
+            "Océano Ártico",
+            "Suecia",
+            "366",
+            "Neil Armstrong",
+            "Montevideo",
+            "Órgano",
+            "India",
+            "Litio",
+            "Homero",
+            "Saturno",
+            "Asunción",
+            "La Paz y Sucre",
+            "Australia",
+            "Nigeria",
+            "Jorge Luis Borges",
+            "1440",
+            "San José",
+            "Sodio",
+            "Diego Velázquez",
+            "Nilo",
+            "Brasil",
+            "Guitarra",
+            "Ciudad de Panamá",
+            "Dante Alighieri",
+            "Italia",
+            "Plata",
+            "1492",
+            "Santo Domingo",
+            "Tierra",
+            "Antonio Vivaldi",
+            "Surinam",
+            "Hidrógeno",
+            "Estados Unidos",
+            "Ciudad de Guatemala",
+            "Oscar Wilde",
+            "32",
+            "Tegucigalpa",
+            "Cobre",
+            "Salvador Dalí",
+            "Brasil",
+            "1914",
+            "Managua",
+            "Saxofón",
+            "Fiódor Dostoyevski",
+            "Océano Pacífico",
+            "Suiza",
+            "San Salvador",
+            "Potasio",
+            "Ludwig van Beethoven",
+            "Vaticano",
+            "2004",
+            "La Habana",
+            "Albert Camus",
+            "Más de 600",
+            "San Juan",
+            "Venus",
+            "Edvard Munch",
+            "Argelia",
+            "Calcio",
+            "Kingston",
+            "Umberto Eco",
+            "1975"
+        ];
+
+        // ========== NAVEGACIÓN ==========
+        function showMenu() {
+            document.getElementById('menu').classList.remove('hidden');
+            document.getElementById('quiz-game').classList.add('hidden');
+            document.getElementById('truefalse-game').classList.add('hidden');
+            document.getElementById('challenge-game').classList.add('hidden');
+        }
+
+        function showGame(gameType) {
+            document.getElementById('menu').classList.add('hidden');
+            document.getElementById('quiz-game').classList.add('hidden');
+            document.getElementById('truefalse-game').classList.add('hidden');
+            document.getElementById('challenge-game').classList.add('hidden');
+            
+            if (gameType === 'quiz') {
+                document.getElementById('quiz-game').classList.remove('hidden');
+            } else if (gameType === 'truefalse') {
+                document.getElementById('truefalse-game').classList.remove('hidden');
+            } else if (gameType === 'challenge') {
+                document.getElementById('challenge-game').classList.remove('hidden');
+            }
+        }
+
+        // ========== JUEGO QUIZ CON DIFICULTADES ==========
+        // Reorganizar preguntas por dificultad
+        const quizByDifficulty = {
+            easy: [
+                { q: "¿Cuántas horas tiene un día?", a: "24" },
+                { q: "¿Cuántos minutos tiene una hora?", a: "60" },
+                { q: "¿Cuál es la capital de Francia?", a: "París" },
+                { q: "¿Cuál es la capital de España?", a: "Madrid" },
+                { q: "¿Cuál es la capital de México?", a: "Ciudad de México" },
+                { q: "¿Qué planeta es conocido como el planeta rojo?", a: "Marte" },
+                { q: "¿Cuántos lados tiene un hexágono?", a: "6" },
+                { q: "¿Cuántos continentes hay en el mundo?", a: "7" },
+                { q: "¿Qué órgano del cuerpo humano bombea la sangre?", a: "Corazón" },
+                { q: "¿Qué órgano controla el sistema nervioso?", a: "Cerebro" },
+                { q: "¿Qué sentido nos permite percibir los sonidos?", a: "El oído" },
+                { q: "¿Cuál es el idioma oficial de Brasil?", a: "Portugués" },
+                { q: "¿Qué deporte practica Lionel Messi?", a: "Fútbol" },
+                { q: "¿Quién pintó La Mona Lisa?", a: "Leonardo da Vinci" },
+                { q: "¿Quién escribió Romeo y Julieta?", a: "William Shakespeare" },
+                { q: "¿Cuál es el planeta más grande del sistema solar?", a: "Júpiter" },
+                { q: "¿En qué país se encuentra la Torre Eiffel?", a: "Francia" },
+                { q: "¿Cuál es la capital de Canadá?", a: "Ottawa" },
+                { q: "¿Cuál es la capital de Argentina?", a: "Buenos Aires" },
+                { q: "¿Cuál es la capital de Chile?", a: "Santiago" },
+                { q: "¿Cuál es la capital de Colombia?", a: "Bogotá" },
+                { q: "¿Cuál es la capital de Perú?", a: "Lima" },
+                { q: "¿Cuál es la capital de Venezuela?", a: "Caracas" },
+                { q: "¿Cuál es la capital de Ecuador?", a: "Quito" },
+                { q: "¿Cuál es la capital de Uruguay?", a: "Montevideo" },
+                { q: "¿Cuál es la capital de Paraguay?", a: "Asunción" },
+                { q: "¿Qué país tiene la ciudad de Tokio?", a: "Japón" },
+                { q: "¿Qué país es famoso por sus pirámides?", a: "Egipto" },
+                { q: "¿Qué país tiene forma de bota?", a: "Italia" },
+                { q: "¿Qué país tiene la bandera con una hoja de arce?", a: "Canadá" },
+                { q: "¿Cuál es el océano más grande?", a: "Océano Pacífico" },
+                { q: "¿Cuál es el desierto más grande del mundo?", a: "Desierto del Sahara" },
+                { q: "¿Cuál es la montaña más alta del mundo?", a: "Monte Everest" },
+                { q: "¿En qué ciudad se encuentra el Coliseo?", a: "Roma" },
+                { q: "¿Qué aparato se usa para medir la temperatura?", a: "Termómetro" },
+                { q: "¿Cuál es el animal terrestre más grande?", a: "Elefante" },
+                { q: "¿Cuál es el hueso más largo del cuerpo humano?", a: "Fémur" },
+                { q: "¿Quién fue el primer presidente de Estados Unidos?", a: "George Washington" },
+                { q: "¿En qué año llegó el hombre a la Luna?", a: "1969" },
+                { q: "¿Cuál es el idioma más hablado del mundo?", a: "Inglés" },
+                { q: "¿Cuál es la capital de Australia?", a: "Canberra" },
+                { q: "¿Cuál es la capital de Costa Rica?", a: "San José" },
+                { q: "¿Cuál es la capital de Panamá?", a: "Ciudad de Panamá" },
+                { q: "¿Cuál es la capital de Guatemala?", a: "Ciudad de Guatemala" },
+                { q: "¿Cuál es la capital de Honduras?", a: "Tegucigalpa" },
+                { q: "¿Cuál es la capital de Nicaragua?", a: "Managua" },
+                { q: "¿Cuál es la capital de El Salvador?", a: "San Salvador" },
+                { q: "¿Cuál es la capital de Cuba?", a: "La Habana" },
+                { q: "¿Cuál es la capital de República Dominicana?", a: "Santo Domingo" },
+                { q: "¿Cuál es la capital de Puerto Rico?", a: "San Juan" },
+                { q: "¿Cuál es la capital de Jamaica?", a: "Kingston" },
+                { q: "¿Cuál es la capital de Bolivia?", a: "La Paz y Sucre" }
+            ],
+            medium: [
+                { q: "¿Cuál es el río más largo del mundo?", a: "El Amazonas" },
+                { q: "¿Quién escribió Don Quijote de la Mancha?", a: "Miguel de Cervantes" },
+                { q: "¿Cuál es el metal cuyo símbolo químico es Au?", a: "Oro" },
+                { q: "¿En qué país se originaron los Juegos Olímpicos?", a: "Grecia" },
+                { q: "¿Qué instrumento musical tiene teclas, cuerdas y pedales?", a: "Piano" },
+                { q: "¿En qué continente se encuentra Egipto?", a: "África" },
+                { q: "¿Qué gas necesitan las plantas para hacer la fotosíntesis?", a: "Dióxido de carbono" },
+                { q: "¿Quién formuló la teoría de la relatividad?", a: "Albert Einstein" },
+                { q: "¿Cuál es la moneda oficial de Japón?", a: "Yen" },
+                { q: "¿Qué país ganó el Mundial de fútbol en 2010?", a: "España" },
+                { q: "¿Qué elemento químico tiene el símbolo O?", a: "Oxígeno" },
+                { q: "¿Qué escritor creó a Sherlock Holmes?", a: "Arthur Conan Doyle" },
+                { q: "¿Cuántos planetas tiene el sistema solar?", a: "8" },
+                { q: "¿Qué país tiene la mayor población del mundo?", a: "China" },
+                { q: "¿Qué ciencia estudia los seres vivos?", a: "Biología" },
+                { q: "¿Cuál es el país más grande del mundo por superficie?", a: "Rusia" },
+                { q: "¿En qué año comenzó la Segunda Guerra Mundial?", a: "1939" },
+                { q: "¿Qué idioma tiene más hablantes nativos?", a: "Chino mandarín" },
+                { q: "¿Qué animal es el rey de la selva?", a: "León" },
+                { q: "¿En qué año cayó el Muro de Berlín?", a: "1989" },
+                { q: "¿Cuál es el metal más abundante en la corteza terrestre?", a: "Aluminio" },
+                { q: "¿Qué escritor escribió Cien años de soledad?", a: "Gabriel García Márquez" },
+                { q: "¿Cuál es el país más pequeño del mundo?", a: "Vaticano" },
+                { q: "¿Qué planeta está más cerca del Sol?", a: "Mercurio" },
+                { q: "¿Quién compuso La Flauta Mágica?", a: "Wolfgang Amadeus Mozart" },
+                { q: "¿Qué gas forma la mayor parte de la atmósfera terrestre?", a: "Nitrógeno" },
+                { q: "¿En qué país se encuentra Machu Picchu?", a: "Perú" },
+                { q: "¿Cuántos corazones tiene un pulpo?", a: "3" },
+                { q: "¿Quién pintó La noche estrellada?", a: "Vincent van Gogh" },
+                { q: "¿Cuál es el lago más grande del mundo?", a: "Mar Caspio" },
+                { q: "¿Qué idioma se habla en Suiza?", a: "Alemán, francés, italiano y romanche" },
+                { q: "¿En qué año se fundó Google?", a: "1998" },
+                { q: "¿Qué elemento químico tiene el símbolo Fe?", a: "Hierro" },
+                { q: "¿Quién escribió El Principito?", a: "Antoine de Saint-Exupéry" },
+                { q: "¿Cuál es el río más largo de Europa?", a: "Volga" },
+                { q: "¿En qué país se encuentra el Big Ben?", a: "Reino Unido" },
+                { q: "¿Cuántos huesos tiene el cuerpo humano adulto?", a: "206" },
+                { q: "¿Quién fue el primer ser humano en el espacio?", a: "Yuri Gagarin" },
+                { q: "¿Qué instrumento musical tiene 88 teclas?", a: "Piano" },
+                { q: "¿En qué continente se encuentra Madagascar?", a: "África" },
+                { q: "¿Cuál es el metal más pesado?", a: "Osmio" },
+                { q: "¿Quién escribió 1984?", a: "George Orwell" },
+                { q: "¿Qué país es conocido como la Tierra del Sol Naciente?", a: "Japón" },
+                { q: "¿Qué gas es necesario para la respiración?", a: "Oxígeno" },
+                { q: "¿En qué año terminó la Primera Guerra Mundial?", a: "1918" },
+                { q: "¿Cuál es el animal más rápido del mundo?", a: "Guepardo" },
+                { q: "¿Quién pintó Los girasoles?", a: "Vincent van Gogh" },
+                { q: "¿Qué elemento químico tiene el símbolo H?", a: "Hidrógeno" },
+                { q: "¿Cuál es el océano más pequeño?", a: "Océano Ártico" },
+                { q: "¿Qué país tiene la mayor cantidad de islas?", a: "Suecia" },
+                { q: "¿Cuántos días tiene un año bisiesto?", a: "366" },
+                { q: "¿Quién fue el primer hombre en pisar la Luna?", a: "Neil Armstrong" },
+                { q: "¿Qué instrumento musical es el más grande de la orquesta?", a: "Órgano" },
+                { q: "¿En qué país se encuentra el Taj Mahal?", a: "India" },
+                { q: "¿Cuál es el metal más ligero?", a: "Litio" },
+                { q: "¿Quién escribió La Odisea?", a: "Homero" },
+                { q: "¿Qué planeta tiene anillos visibles?", a: "Saturno" },
+                { q: "¿Qué país tiene la forma de un bumerán?", a: "Australia" },
+                { q: "¿Cuál es el país más poblado de África?", a: "Nigeria" },
+                { q: "¿Qué escritor escribió El Aleph?", a: "Jorge Luis Borges" },
+                { q: "¿En qué año se inventó la imprenta?", a: "1440" },
+                { q: "¿Qué elemento químico tiene el símbolo Na?", a: "Sodio" },
+                { q: "¿Quién pintó Las Meninas?", a: "Diego Velázquez" },
+                { q: "¿Cuál es el río más largo de África?", a: "Nilo" },
+                { q: "¿En qué país se encuentra el Cristo Redentor?", a: "Brasil" },
+                { q: "¿Qué instrumento musical tiene 6 cuerdas?", a: "Guitarra" },
+                { q: "¿Quién escribió La Divina Comedia?", a: "Dante Alighieri" },
+                { q: "¿Cuál es el metal cuyo símbolo químico es Ag?", a: "Plata" },
+                { q: "¿En qué año se descubrió América?", a: "1492" },
+                { q: "¿Qué planeta es conocido como el planeta azul?", a: "Tierra" },
+                { q: "¿Quién compuso Las cuatro estaciones?", a: "Antonio Vivaldi" },
+                { q: "¿Cuál es el país más pequeño de América del Sur?", a: "Surinam" },
+                { q: "¿Qué gas es el más abundante en el universo?", a: "Hidrógeno" },
+                { q: "¿En qué país se encuentra la Estatua de la Libertad?", a: "Estados Unidos" },
+                { q: "¿Qué escritor escribió El retrato de Dorian Gray?", a: "Oscar Wilde" },
+                { q: "¿Cuántos dientes tiene un adulto?", a: "32" },
+                { q: "¿Qué elemento químico tiene el símbolo Cu?", a: "Cobre" },
+                { q: "¿Quién pintó La persistencia de la memoria?", a: "Salvador Dalí" },
+                { q: "¿Cuál es el país más grande de América del Sur?", a: "Brasil" },
+                { q: "¿En qué año comenzó la Primera Guerra Mundial?", a: "1914" },
+                { q: "¿Qué instrumento musical es de viento y tiene llaves?", a: "Saxofón" },
+                { q: "¿Quién escribió Crimen y castigo?", a: "Fiódor Dostoyevski" },
+                { q: "¿Cuál es el océano más profundo?", a: "Océano Pacífico" },
+                { q: "¿Qué país tiene la bandera con una cruz blanca?", a: "Suiza" },
+                { q: "¿Qué elemento químico tiene el símbolo K?", a: "Potasio" },
+                { q: "¿Quién compuso La Novena Sinfonía?", a: "Ludwig van Beethoven" },
+                { q: "¿Cuál es el país más pequeño de Europa?", a: "Vaticano" },
+                { q: "¿En qué año se fundó Facebook?", a: "2004" },
+                { q: "¿Qué escritor escribió El extranjero?", a: "Albert Camus" },
+                { q: "¿Cuántos músculos tiene el cuerpo humano?", a: "Más de 600" },
+                { q: "¿Qué planeta tiene el día más largo?", a: "Venus" },
+                { q: "¿Quién pintó El grito?", a: "Edvard Munch" },
+                { q: "¿Cuál es el país más grande de África?", a: "Argelia" },
+                { q: "¿Qué elemento químico tiene el símbolo Ca?", a: "Calcio" },
+                { q: "¿Qué escritor escribió El nombre de la rosa?", a: "Umberto Eco" },
+                { q: "¿En qué año se fundó Microsoft?", a: "1975" }
+            ],
+            hard: [
+                { q: "¿Cuál es la capital de Etiopía?", a: "Adís Abeba" },
+                { q: "¿Quién escribió El proceso?", a: "Franz Kafka" },
+                { q: "¿En qué año se firmó el Tratado de Versalles?", a: "1919" },
+                { q: "¿Cuál es el elemento químico más pesado que se encuentra naturalmente?", a: "Uranio" },
+                { q: "¿Quién compuso El anillo del nibelungo?", a: "Richard Wagner" },
+                { q: "¿Cuál es la capital de Myanmar?", a: "Naipyidó" },
+                { q: "¿Qué filósofo escribió Así habló Zaratustra?", a: "Friedrich Nietzsche" },
+                { q: "¿En qué año se construyó el Muro de Berlín?", a: "1961" },
+                { q: "¿Cuál es el lago más profundo del mundo?", a: "Lago Baikal" },
+                { q: "¿Quién pintó El jardín de las delicias?", a: "El Bosco" },
+                { q: "¿Cuál es la capital de Bután?", a: "Timbu" },
+                { q: "¿Qué escritor escribió En busca del tiempo perdido?", a: "Marcel Proust" },
+                { q: "¿En qué año se produjo la Revolución Rusa?", a: "1917" },
+                { q: "¿Cuál es el metal más raro en la corteza terrestre?", a: "Rodio" },
+                { q: "¿Quién compuso La consagración de la primavera?", a: "Igor Stravinsky" },
+                { q: "¿Cuál es la capital de Kiribati?", a: "Tarawa" },
+                { q: "¿Qué filósofo escribió La república?", a: "Platón" },
+                { q: "¿En qué año cayó el Imperio Romano de Occidente?", a: "476" },
+                { q: "¿Cuál es el río más largo de Asia?", a: "Yangtsé" },
+                { q: "¿Quién pintó Las señoritas de Avignon?", a: "Pablo Picasso" },
+                { q: "¿Cuál es la capital de Nauru?", a: "Yaren" },
+                { q: "¿Qué escritor escribió Ulises?", a: "James Joyce" },
+                { q: "¿En qué año comenzó la Guerra de los Cien Años?", a: "1337" },
+                { q: "¿Cuál es el elemento químico con el número atómico más alto que se encuentra en la naturaleza?", a: "Plutonio" },
+                { q: "¿Quién compuso Los preludios?", a: "Franz Liszt" },
+                { q: "¿Cuál es la capital de Tuvalu?", a: "Funafuti" },
+                { q: "¿Qué filósofo escribió Crítica de la razón pura?", a: "Immanuel Kant" },
+                { q: "¿En qué año se produjo la Batalla de Waterloo?", a: "1815" },
+                { q: "¿Cuál es el desierto más frío del mundo?", a: "Antártida" },
+                { q: "¿Quién pintó La ronda de noche?", a: "Rembrandt" },
+                { q: "¿Cuál es la capital de Palau?", a: "Ngerulmud" },
+                { q: "¿Qué escritor escribió Finnegans Wake?", a: "James Joyce" },
+                { q: "¿En qué año se produjo la Revolución Francesa?", a: "1789" },
+                { q: "¿Cuál es el metal más caro del mundo?", a: "Rodio" },
+                { q: "¿Quién compuso Los cuartetos de cuerda?", a: "Ludwig van Beethoven" },
+                { q: "¿Cuál es la capital de San Marino?", a: "San Marino" },
+                { q: "¿Qué filósofo escribió El contrato social?", a: "Jean-Jacques Rousseau" },
+                { q: "¿En qué año se produjo la Peste Negra en Europa?", a: "1347" },
+                { q: "¿Cuál es el lago más alto del mundo?", a: "Lago Titicaca" },
+                { q: "¿Quién pintó La lección de anatomía del Dr. Nicolaes Tulp?", a: "Rembrandt" },
+                { q: "¿Cuál es la capital de Liechtenstein?", a: "Vaduz" },
+                { q: "¿Qué escritor escribió El castillo?", a: "Franz Kafka" },
+                { q: "¿En qué año se produjo la Guerra de la Independencia de Estados Unidos?", a: "1775" },
+                { q: "¿Cuál es el elemento químico más ligero?", a: "Hidrógeno" },
+                { q: "¿Quién compuso Los poemas sinfónicos?", a: "Richard Strauss" },
+                { q: "¿Cuál es la capital de Mónaco?", a: "Mónaco" },
+                { q: "¿Qué filósofo escribió El mundo como voluntad y representación?", a: "Arthur Schopenhauer" },
+                { q: "¿En qué año se produjo la Batalla de las Termópilas?", a: "480 a.C." },
+                { q: "¿Cuál es el río más largo de América del Norte?", a: "Río Misuri-Misisipi" },
+                { q: "¿Quién pintó La balsa de la Medusa?", a: "Théodore Géricault" }
+            ]
+        };
+
+        let currentQuizDifficulty = null;
+        let currentQuestionIndex = -1;
+        let usedIndices = [];
+        let availableIndices = [];
+
+        function selectDifficulty(gameType, difficulty) {
+            if (gameType === 'quiz') {
+                currentQuizDifficulty = difficulty;
+                // Resetear índices
+                const questions = quizByDifficulty[difficulty];
+                availableIndices = Array.from({ length: questions.length }, (_, i) => i);
+                usedIndices = [];
+                currentQuestionIndex = -1;
+                
+                // Actualizar botones
+                ['easy', 'medium', 'hard'].forEach(diff => {
+                    const btn = document.getElementById(`quiz-diff-${diff}`);
+                    if (diff === difficulty) {
+                        btn.classList.add('ring-2', 'ring-offset-2');
+                    } else {
+                        btn.classList.remove('ring-2', 'ring-offset-2');
+                    }
+                });
+                
+                updateQuizCounter();
+            } else if (gameType === 'tf') {
+                currentTFDifficulty = difficulty;
+                const questions = tfByDifficulty[difficulty];
+                availableTFIndices = Array.from({ length: questions.length }, (_, i) => i);
+                usedTFIndices = [];
+                currentTFIndex = -1;
+                
+                ['easy', 'medium', 'hard'].forEach(diff => {
+                    const btn = document.getElementById(`tf-diff-${diff}`);
+                    if (diff === difficulty) {
+                        btn.classList.add('ring-2', 'ring-offset-2');
+                    } else {
+                        btn.classList.remove('ring-2', 'ring-offset-2');
+                    }
+                });
+                
+                updateTFCounter();
+            } else if (gameType === 'challenge') {
+                currentChallengeDifficulty = difficulty;
+                const questions = challengeByDifficulty[difficulty];
+                availableChallengeIndices = Array.from({ length: questions.length }, (_, i) => i);
+                usedChallengeIndices = [];
+                currentChallengeIndex = -1;
+                
+                ['easy', 'medium', 'hard'].forEach(diff => {
+                    const btn = document.getElementById(`challenge-diff-${diff}`);
+                    if (diff === difficulty) {
+                        btn.classList.add('ring-2', 'ring-offset-2');
+                    } else {
+                        btn.classList.remove('ring-2', 'ring-offset-2');
+                    }
+                });
+                
+                updateChallengeCounter();
+            }
+        }
+
+        function updateQuizCounter() {
+            const counterElement = document.getElementById('quiz-counterText');
+            if (!currentQuizDifficulty) {
+                counterElement.textContent = 'Selecciona una dificultad';
+                return;
+            }
+            const remaining = availableIndices.length;
+            if (remaining === 0) {
+                counterElement.textContent = 'Todas las preguntas usadas - se reiniciará el ciclo';
+            } else if (remaining === 1) {
+                counterElement.textContent = '1 pregunta disponible';
+            } else {
+                counterElement.textContent = `${remaining} preguntas disponibles`;
+            }
+        }
+
+        function showRandomQuestion() {
+            if (!currentQuizDifficulty) {
+                alert('Por favor selecciona una dificultad primero');
+                return;
+            }
+            
+            const questions = quizByDifficulty[currentQuizDifficulty];
+            
+            // Si ya se usaron todas las preguntas, reiniciar
+            if (availableIndices.length === 0) {
+                availableIndices = Array.from({ length: questions.length }, (_, i) => i);
+                usedIndices = [];
+            }
+            
+            // Seleccionar un índice aleatorio de los disponibles
+            const randomIndex = Math.floor(Math.random() * availableIndices.length);
+            currentQuestionIndex = availableIndices[randomIndex];
+            
+            // Remover el índice de los disponibles y agregarlo a los usados
+            availableIndices.splice(randomIndex, 1);
+            usedIndices.push(currentQuestionIndex);
+            
+            // Actualizar el contador
+            updateQuizCounter();
+            
+            // Mostrar la pregunta
+            const questionElement = document.getElementById('quiz-question');
+            questionElement.textContent = questions[currentQuestionIndex].q;
+            questionElement.classList.remove('text-gray-500', 'dark:text-gray-400');
+            questionElement.classList.add('text-gray-900', 'dark:text-gray-50');
+            
+            // Ocultar la respuesta
+            const answerElement = document.getElementById('quiz-answer');
+            answerElement.classList.add('hidden');
+            answerElement.classList.remove('fade-in');
+            answerElement.textContent = '';
+            
+            // Habilitar el botón de respuesta
+            document.getElementById('quiz-btnAnswer').disabled = false;
+        }
+
+        function showAnswer() {
+            if (currentQuestionIndex === -1 || !currentQuizDifficulty) return;
+            
+            const questions = quizByDifficulty[currentQuizDifficulty];
+            const answerElement = document.getElementById('quiz-answer');
+            answerElement.textContent = questions[currentQuestionIndex].a;
+            answerElement.classList.remove('hidden');
+            answerElement.classList.add('fade-in');
+        }
+
+        // ========== JUEGO VERDADERO/FALSO CON DIFICULTADES ==========
+        const tfByDifficulty = {
+            easy: [
+                { question: "Un día tiene 24 horas.", answer: true },
+                { question: "Una hora tiene 60 minutos.", answer: true },
+                { question: "París es la capital de Francia.", answer: true },
+                { question: "Madrid es la capital de España.", answer: true },
+                { question: "Tokio es la capital de Japón.", answer: true },
+                { question: "Marte es conocido como el planeta rojo.", answer: true },
+                { question: "Un hexágono tiene 6 lados.", answer: true },
+                { question: "Hay 7 continentes en el mundo.", answer: true },
+                { question: "El corazón bombea la sangre.", answer: true },
+                { question: "El cerebro controla el sistema nervioso.", answer: true },
+                { question: "El oído nos permite oír.", answer: true },
+                { question: "Brasil habla portugués.", answer: true },
+                { question: "Lionel Messi juega fútbol.", answer: true },
+                { question: "Leonardo da Vinci pintó La Mona Lisa.", answer: true },
+                { question: "Shakespeare escribió Romeo y Julieta.", answer: true },
+                { question: "Júpiter es el planeta más grande.", answer: true },
+                { question: "La Torre Eiffel está en París.", answer: true },
+                { question: "Ottawa es la capital de Canadá.", answer: true },
+                { question: "Buenos Aires es la capital de Argentina.", answer: true },
+                { question: "Santiago es la capital de Chile.", answer: true },
+                { question: "Bogotá es la capital de Colombia.", answer: true },
+                { question: "Lima es la capital de Perú.", answer: true },
+                { question: "Caracas es la capital de Venezuela.", answer: true },
+                { question: "Quito es la capital de Ecuador.", answer: true },
+                { question: "Montevideo es la capital de Uruguay.", answer: true },
+                { question: "Asunción es la capital de Paraguay.", answer: true },
+                { question: "Japón tiene la ciudad de Tokio.", answer: true },
+                { question: "Egipto tiene pirámides.", answer: true },
+                { question: "Italia tiene forma de bota.", answer: true },
+                { question: "Canadá tiene una hoja de arce en su bandera.", answer: true },
+                { question: "El Océano Pacífico es el más grande.", answer: true },
+                { question: "El Desierto del Sahara es muy grande.", answer: true },
+                { question: "El Monte Everest es muy alto.", answer: true },
+                { question: "El Coliseo está en Roma.", answer: true },
+                { question: "El termómetro mide la temperatura.", answer: true },
+                { question: "El elefante es un animal grande.", answer: true },
+                { question: "El fémur es un hueso largo.", answer: true },
+                { question: "George Washington fue presidente de Estados Unidos.", answer: true },
+                { question: "El hombre llegó a la Luna en 1969.", answer: true },
+                { question: "El inglés se habla en muchos países.", answer: true },
+                { question: "Canberra es la capital de Australia.", answer: true },
+                { question: "San José es la capital de Costa Rica.", answer: true },
+                { question: "Ciudad de Panamá es la capital de Panamá.", answer: true },
+                { question: "La Habana es la capital de Cuba.", answer: true },
+                { question: "San Juan es la capital de Puerto Rico.", answer: true },
+                { question: "Kingston es la capital de Jamaica.", answer: true },
+                { question: "El Amazonas es un río largo.", answer: true },
+            { question: "La Torre Eiffel está en Londres.", answer: false },
+            { question: "Leonardo da Vinci pintó La Mona Lisa.", answer: true },
+            { question: "Júpiter es el planeta más grande del sistema solar.", answer: true },
+            { question: "El hombre llegó a la Luna en 1970.", answer: false },
+            { question: "Ottawa es la capital de Canadá.", answer: true },
+            { question: "Hay 8 continentes en el mundo.", answer: false },
+            { question: "El chino mandarín tiene más hablantes nativos que cualquier otro idioma.", answer: true },
+            { question: "El Océano Atlántico es el más grande.", answer: false },
+            { question: "Miguel de Cervantes escribió Don Quijote de la Mancha.", answer: true },
+            { question: "El símbolo químico del oro es Ag.", answer: false },
+            { question: "Los Juegos Olímpicos se originaron en Grecia.", answer: true },
+            { question: "El fémur es el hueso más largo del cuerpo humano.", answer: true },
+            { question: "Italia tiene forma de bota.", answer: true },
+            { question: "Canberra es la capital de Australia.", answer: true },
+            { question: "Thomas Jefferson fue el primer presidente de Estados Unidos.", answer: false },
+            { question: "El piano tiene teclas, cuerdas y pedales.", answer: true },
+            { question: "El elefante es el animal terrestre más grande.", answer: true },
+            { question: "Egipto se encuentra en Asia.", answer: false },
+            { question: "El idioma oficial de Brasil es el portugués.", answer: true },
+            { question: "Las plantas necesitan dióxido de carbono para la fotosíntesis.", answer: true },
+            { question: "Un hexágono tiene 8 lados.", answer: false },
+            { question: "Albert Einstein formuló la teoría de la relatividad.", answer: true },
+            { question: "La moneda oficial de Japón es el yuan.", answer: false },
+            { question: "España ganó el Mundial de fútbol en 2010.", answer: true },
+            { question: "Buenos Aires es la capital de Argentina.", answer: true },
+            { question: "El corazón bombea la sangre en el cuerpo humano.", answer: true },
+            { question: "El símbolo químico del oxígeno es O.", answer: true },
+            { question: "El Coliseo se encuentra en Atenas.", answer: false },
+            { question: "El Monte Everest es la montaña más alta del mundo.", answer: true },
+            { question: "Arthur Conan Doyle creó a Sherlock Holmes.", answer: true },
+            { question: "El sistema solar tiene 9 planetas.", answer: false },
+            { question: "China tiene la mayor población del mundo.", answer: true },
+            { question: "La biología estudia los seres vivos.", answer: true },
+            { question: "Rusia es el país más grande del mundo por superficie.", answer: true },
+            { question: "La Segunda Guerra Mundial comenzó en 1941.", answer: false },
+            { question: "El oído nos permite percibir los sonidos.", answer: true },
+            { question: "La capital de México es Guadalajara.", answer: false },
+            { question: "Lionel Messi practica fútbol.", answer: true },
+            { question: "El inglés es el idioma más hablado del mundo.", answer: true },
+            { question: "El termómetro se usa para medir la temperatura.", answer: true },
+            { question: "El Desierto del Sahara es el más grande del mundo.", answer: true },
+            { question: "Egipto es famoso por sus pirámides.", answer: true },
+            { question: "Un día tiene 25 horas.", answer: false },
+            { question: "William Shakespeare escribió Romeo y Julieta.", answer: true },
+            { question: "Marte es conocido como el planeta rojo.", answer: true },
+            { question: "París es la capital de Francia.", answer: true },
+            { question: "El cerebro controla el sistema nervioso.", answer: true },
+            { question: "Tokio es la capital de Japón.", answer: true },
+            { question: "Una hora tiene 60 minutos.", answer: true },
+            { question: "Madrid es la capital de España.", answer: true },
+            { question: "El león es el rey de la selva.", answer: true },
+            { question: "El Muro de Berlín cayó en 1991.", answer: false },
+            { question: "El aluminio es el metal más abundante en la corteza terrestre.", answer: true },
+            { question: "Gabriel García Márquez escribió Cien años de soledad.", answer: true },
+            { question: "El Vaticano es el país más pequeño del mundo.", answer: true },
+            { question: "Mercurio es el planeta más cercano al Sol.", answer: true },
+            { question: "Mozart compuso La Flauta Mágica.", answer: true },
+            { question: "Santiago es la capital de Chile.", answer: true },
+            { question: "El nitrógeno forma la mayor parte de la atmósfera terrestre.", answer: true },
+            { question: "Machu Picchu se encuentra en Colombia.", answer: false },
+            { question: "Un pulpo tiene 2 corazones.", answer: false },
+            { question: "Vincent van Gogh pintó La noche estrellada.", answer: true },
+            { question: "El Mar Caspio es el lago más grande del mundo.", answer: true },
+            { question: "En Suiza se habla solo alemán.", answer: false },
+            { question: "Google se fundó en 1998.", answer: true },
+            { question: "Bogotá es la capital de Colombia.", answer: true },
+            { question: "El símbolo químico del hierro es Fe.", answer: true },
+            { question: "Antoine de Saint-Exupéry escribió El Principito.", answer: true },
+            { question: "El Volga es el río más largo de Europa.", answer: true },
+            { question: "El Big Ben se encuentra en París.", answer: false },
+            { question: "El cuerpo humano adulto tiene 206 huesos.", answer: true },
+            { question: "Yuri Gagarin fue el primer ser humano en el espacio.", answer: true },
+            { question: "Lima es la capital de Perú.", answer: true },
+            { question: "El piano tiene 88 teclas.", answer: true },
+            { question: "Madagascar se encuentra en África.", answer: true },
+            { question: "El osmio es el metal más pesado.", answer: true },
+            { question: "George Orwell escribió 1984.", answer: true },
+            { question: "Japón es conocido como la Tierra del Sol Naciente.", answer: true },
+            { question: "Caracas es la capital de Venezuela.", answer: true },
+            { question: "El oxígeno es necesario para la respiración.", answer: true },
+            { question: "La Primera Guerra Mundial terminó en 1919.", answer: false },
+            { question: "El guepardo es el animal más rápido del mundo.", answer: true },
+            { question: "Vincent van Gogh pintó Los girasoles.", answer: true },
+            { question: "Canadá tiene la bandera con una hoja de arce.", answer: true },
+            { question: "Quito es la capital de Ecuador.", answer: true },
+            { question: "El símbolo químico del hidrógeno es H.", answer: true },
+            { question: "El Océano Ártico es el más pequeño.", answer: true },
+            { question: "Suecia tiene la mayor cantidad de islas.", answer: true },
+            { question: "Un año bisiesto tiene 365 días.", answer: false },
+            { question: "Neil Armstrong fue el primer hombre en pisar la Luna.", answer: true },
+            { question: "Montevideo es la capital de Uruguay.", answer: true },
+            { question: "El órgano es el instrumento musical más grande de la orquesta.", answer: true },
+            { question: "El Taj Mahal se encuentra en China.", answer: false },
+            { question: "El litio es el metal más ligero.", answer: true },
+            { question: "Homero escribió La Odisea.", answer: true },
+            { question: "Saturno tiene anillos visibles.", answer: true },
+            { question: "Asunción es la capital de Paraguay.", answer: true },
+            { question: "La Paz es la única capital de Bolivia.", answer: false },
+            { question: "Australia tiene la forma de un bumerán.", answer: true },
+            { question: "Nigeria es el país más poblado de África.", answer: true },
+            { question: "Jorge Luis Borges escribió El Aleph.", answer: true },
+            { question: "La imprenta se inventó en 1450.", answer: false },
+            { question: "San José es la capital de Costa Rica.", answer: true },
+            { question: "El símbolo químico del sodio es Na.", answer: true },
+            { question: "Diego Velázquez pintó Las Meninas.", answer: true },
+            { question: "El Nilo es el río más largo de África.", answer: true },
+            { question: "El Cristo Redentor se encuentra en Argentina.", answer: false },
+            { question: "La guitarra tiene 6 cuerdas.", answer: true },
+            { question: "Ciudad de Panamá es la capital de Panamá.", answer: true },
+            { question: "Dante Alighieri escribió La Divina Comedia.", answer: true },
+            { question: "Italia tiene la forma de un zapato.", answer: true },
+            { question: "El símbolo químico de la plata es Ag.", answer: true },
+            { question: "América se descubrió en 1492.", answer: true },
+            { question: "Santo Domingo es la capital de República Dominicana.", answer: true },
+            { question: "La Tierra es conocida como el planeta azul.", answer: true },
+            { question: "Antonio Vivaldi compuso Las cuatro estaciones.", answer: true },
+            { question: "Surinam es el país más pequeño de América del Sur.", answer: true },
+            { question: "El hidrógeno es el gas más abundante en el universo.", answer: true },
+            { question: "La Estatua de la Libertad se encuentra en Estados Unidos.", answer: true },
+            { question: "Ciudad de Guatemala es la capital de Guatemala.", answer: true },
+            { question: "Oscar Wilde escribió El retrato de Dorian Gray.", answer: true },
+            { question: "Un adulto tiene 32 dientes.", answer: true },
+            { question: "Tegucigalpa es la capital de Honduras.", answer: true },
+            { question: "El símbolo químico del cobre es Cu.", answer: true },
+            { question: "Salvador Dalí pintó La persistencia de la memoria.", answer: true },
+            { question: "Brasil es el país más grande de América del Sur.", answer: true },
+            { question: "La Primera Guerra Mundial comenzó en 1915.", answer: false },
+            { question: "Managua es la capital de Nicaragua.", answer: true },
+            { question: "El saxofón es un instrumento de viento con llaves.", answer: true },
+            { question: "Fiódor Dostoyevski escribió Crimen y castigo.", answer: true },
+            { question: "El Océano Pacífico es el más profundo.", answer: true },
+            { question: "Suiza tiene la bandera con una cruz blanca.", answer: true },
+            { question: "San Salvador es la capital de El Salvador.", answer: true },
+            { question: "El símbolo químico del potasio es K.", answer: true },
+            { question: "Ludwig van Beethoven compuso La Novena Sinfonía.", answer: true },
+            { question: "El Vaticano es el país más pequeño de Europa.", answer: true },
+            { question: "Facebook se fundó en 2005.", answer: false },
+            { question: "La Habana es la capital de Cuba.", answer: true },
+            { question: "Albert Camus escribió El extranjero.", answer: true },
+            { question: "El cuerpo humano tiene más de 600 músculos.", answer: true },
+            { question: "San Juan es la capital de Puerto Rico.", answer: true },
+            { question: "Venus tiene el día más largo.", answer: true },
+            { question: "Edvard Munch pintó El grito.", answer: true },
+            { question: "Argelia es el país más grande de África.", answer: true },
+            { question: "El símbolo químico del calcio es Ca.", answer: true },
+            { question: "Kingston es la capital de Jamaica.", answer: true },
+            { question: "Umberto Eco escribió El nombre de la rosa.", answer: true },
+            ],
+            medium: [
+                { question: "El Amazonas es el río más largo del mundo.", answer: true },
+                { question: "La Torre Eiffel está en Londres.", answer: false },
+                { question: "Leonardo da Vinci pintó La Mona Lisa.", answer: true },
+                { question: "Júpiter es el planeta más grande del sistema solar.", answer: true },
+                { question: "El hombre llegó a la Luna en 1970.", answer: false },
+                { question: "Ottawa es la capital de Canadá.", answer: true },
+                { question: "Hay 8 continentes en el mundo.", answer: false },
+                { question: "El chino mandarín tiene más hablantes nativos que cualquier otro idioma.", answer: true },
+                { question: "El Océano Atlántico es el más grande.", answer: false },
+                { question: "Miguel de Cervantes escribió Don Quijote de la Mancha.", answer: true },
+                { question: "El símbolo químico del oro es Ag.", answer: false },
+                { question: "Los Juegos Olímpicos se originaron en Grecia.", answer: true },
+                { question: "El fémur es el hueso más largo del cuerpo humano.", answer: true },
+                { question: "Italia tiene forma de bota.", answer: true },
+                { question: "Canberra es la capital de Australia.", answer: true },
+                { question: "Thomas Jefferson fue el primer presidente de Estados Unidos.", answer: false },
+                { question: "El piano tiene teclas, cuerdas y pedales.", answer: true },
+                { question: "El elefante es el animal terrestre más grande.", answer: true },
+                { question: "Egipto se encuentra en Asia.", answer: false },
+                { question: "El idioma oficial de Brasil es el portugués.", answer: true },
+                { question: "Las plantas necesitan dióxido de carbono para la fotosíntesis.", answer: true },
+                { question: "Un hexágono tiene 8 lados.", answer: false },
+                { question: "Albert Einstein formuló la teoría de la relatividad.", answer: true },
+                { question: "La moneda oficial de Japón es el yuan.", answer: false },
+                { question: "España ganó el Mundial de fútbol en 2010.", answer: true },
+                { question: "Buenos Aires es la capital de Argentina.", answer: true },
+                { question: "El corazón bombea la sangre en el cuerpo humano.", answer: true },
+                { question: "El símbolo químico del oxígeno es O.", answer: true },
+                { question: "El Coliseo se encuentra en Atenas.", answer: false },
+                { question: "El Monte Everest es la montaña más alta del mundo.", answer: true },
+                { question: "Arthur Conan Doyle creó a Sherlock Holmes.", answer: true },
+                { question: "El sistema solar tiene 9 planetas.", answer: false },
+                { question: "China tiene la mayor población del mundo.", answer: true },
+                { question: "La biología estudia los seres vivos.", answer: true },
+                { question: "Rusia es el país más grande del mundo por superficie.", answer: true },
+                { question: "La Segunda Guerra Mundial comenzó en 1941.", answer: false },
+                { question: "El oído nos permite percibir los sonidos.", answer: true },
+                { question: "La capital de México es Guadalajara.", answer: false },
+                { question: "Lionel Messi practica fútbol.", answer: true },
+                { question: "El inglés es el idioma más hablado del mundo.", answer: true },
+                { question: "El termómetro se usa para medir la temperatura.", answer: true },
+                { question: "El Desierto del Sahara es el más grande del mundo.", answer: true },
+                { question: "Egipto es famoso por sus pirámides.", answer: true },
+                { question: "Un día tiene 25 horas.", answer: false },
+                { question: "William Shakespeare escribió Romeo y Julieta.", answer: true },
+                { question: "Marte es conocido como el planeta rojo.", answer: true },
+                { question: "París es la capital de Francia.", answer: true },
+                { question: "El cerebro controla el sistema nervioso.", answer: true },
+                { question: "Tokio es la capital de Japón.", answer: true },
+                { question: "Una hora tiene 60 minutos.", answer: true },
+                { question: "Madrid es la capital de España.", answer: true },
+                { question: "El león es el rey de la selva.", answer: true },
+                { question: "El Muro de Berlín cayó en 1991.", answer: false },
+                { question: "El aluminio es el metal más abundante en la corteza terrestre.", answer: true },
+                { question: "Gabriel García Márquez escribió Cien años de soledad.", answer: true },
+                { question: "El Vaticano es el país más pequeño del mundo.", answer: true },
+                { question: "Mercurio es el planeta más cercano al Sol.", answer: true },
+                { question: "Mozart compuso La Flauta Mágica.", answer: true },
+                { question: "Santiago es la capital de Chile.", answer: true },
+                { question: "El nitrógeno forma la mayor parte de la atmósfera terrestre.", answer: true },
+                { question: "Machu Picchu se encuentra en Colombia.", answer: false },
+                { question: "Un pulpo tiene 2 corazones.", answer: false },
+                { question: "Vincent van Gogh pintó La noche estrellada.", answer: true },
+                { question: "El Mar Caspio es el lago más grande del mundo.", answer: true },
+                { question: "En Suiza se habla solo alemán.", answer: false },
+                { question: "Google se fundó en 1998.", answer: true },
+                { question: "Bogotá es la capital de Colombia.", answer: true },
+                { question: "El símbolo químico del hierro es Fe.", answer: true },
+                { question: "Antoine de Saint-Exupéry escribió El Principito.", answer: true },
+                { question: "El Volga es el río más largo de Europa.", answer: true },
+                { question: "El Big Ben se encuentra en París.", answer: false },
+                { question: "El cuerpo humano adulto tiene 206 huesos.", answer: true },
+                { question: "Yuri Gagarin fue el primer ser humano en el espacio.", answer: true },
+                { question: "Lima es la capital de Perú.", answer: true },
+                { question: "El piano tiene 88 teclas.", answer: true },
+                { question: "Madagascar se encuentra en África.", answer: true },
+                { question: "El osmio es el metal más pesado.", answer: true },
+                { question: "George Orwell escribió 1984.", answer: true },
+                { question: "Japón es conocido como la Tierra del Sol Naciente.", answer: true },
+                { question: "Caracas es la capital de Venezuela.", answer: true },
+                { question: "El oxígeno es necesario para la respiración.", answer: true },
+                { question: "La Primera Guerra Mundial terminó en 1919.", answer: false },
+                { question: "El guepardo es el animal más rápido del mundo.", answer: true },
+                { question: "Vincent van Gogh pintó Los girasoles.", answer: true },
+                { question: "Canadá tiene la bandera con una hoja de arce.", answer: true },
+                { question: "Quito es la capital de Ecuador.", answer: true },
+                { question: "El símbolo químico del hidrógeno es H.", answer: true },
+                { question: "El Océano Ártico es el más pequeño.", answer: true },
+                { question: "Suecia tiene la mayor cantidad de islas.", answer: true },
+                { question: "Un año bisiesto tiene 365 días.", answer: false },
+                { question: "Neil Armstrong fue el primer hombre en pisar la Luna.", answer: true },
+                { question: "Montevideo es la capital de Uruguay.", answer: true },
+                { question: "El órgano es el instrumento musical más grande de la orquesta.", answer: true },
+                { question: "El Taj Mahal se encuentra en China.", answer: false },
+                { question: "El litio es el metal más ligero.", answer: true },
+                { question: "Homero escribió La Odisea.", answer: true },
+                { question: "Saturno tiene anillos visibles.", answer: true },
+                { question: "Asunción es la capital de Paraguay.", answer: true },
+                { question: "La Paz es la única capital de Bolivia.", answer: false },
+                { question: "Australia tiene la forma de un bumerán.", answer: true },
+                { question: "Nigeria es el país más poblado de África.", answer: true },
+                { question: "Jorge Luis Borges escribió El Aleph.", answer: true },
+                { question: "La imprenta se inventó en 1450.", answer: false },
+                { question: "San José es la capital de Costa Rica.", answer: true },
+                { question: "El símbolo químico del sodio es Na.", answer: true },
+                { question: "Diego Velázquez pintó Las Meninas.", answer: true },
+                { question: "El Nilo es el río más largo de África.", answer: true },
+                { question: "El Cristo Redentor se encuentra en Argentina.", answer: false },
+                { question: "La guitarra tiene 6 cuerdas.", answer: true },
+                { question: "Ciudad de Panamá es la capital de Panamá.", answer: true },
+                { question: "Dante Alighieri escribió La Divina Comedia.", answer: true },
+                { question: "Italia tiene la forma de un zapato.", answer: true },
+                { question: "El símbolo químico de la plata es Ag.", answer: true },
+                { question: "América se descubrió en 1492.", answer: true },
+                { question: "Santo Domingo es la capital de República Dominicana.", answer: true },
+                { question: "La Tierra es conocida como el planeta azul.", answer: true },
+                { question: "Antonio Vivaldi compuso Las cuatro estaciones.", answer: true },
+                { question: "Surinam es el país más pequeño de América del Sur.", answer: true },
+                { question: "El hidrógeno es el gas más abundante en el universo.", answer: true },
+                { question: "La Estatua de la Libertad se encuentra en Estados Unidos.", answer: true },
+                { question: "Ciudad de Guatemala es la capital de Guatemala.", answer: true },
+                { question: "Oscar Wilde escribió El retrato de Dorian Gray.", answer: true },
+                { question: "Un adulto tiene 32 dientes.", answer: true },
+                { question: "Tegucigalpa es la capital de Honduras.", answer: true },
+                { question: "El símbolo químico del cobre es Cu.", answer: true },
+                { question: "Salvador Dalí pintó La persistencia de la memoria.", answer: true },
+                { question: "Brasil es el país más grande de América del Sur.", answer: true },
+                { question: "La Primera Guerra Mundial comenzó en 1915.", answer: false },
+                { question: "Managua es la capital de Nicaragua.", answer: true },
+                { question: "El saxofón es un instrumento de viento con llaves.", answer: true },
+                { question: "Fiódor Dostoyevski escribió Crimen y castigo.", answer: true },
+                { question: "El Océano Pacífico es el más profundo.", answer: true },
+                { question: "Suiza tiene la bandera con una cruz blanca.", answer: true },
+                { question: "San Salvador es la capital de El Salvador.", answer: true },
+                { question: "El símbolo químico del potasio es K.", answer: true },
+                { question: "Ludwig van Beethoven compuso La Novena Sinfonía.", answer: true },
+                { question: "El Vaticano es el país más pequeño de Europa.", answer: true },
+                { question: "Facebook se fundó en 2005.", answer: false },
+                { question: "La Habana es la capital de Cuba.", answer: true },
+                { question: "Albert Camus escribió El extranjero.", answer: true },
+                { question: "El cuerpo humano tiene más de 600 músculos.", answer: true },
+                { question: "San Juan es la capital de Puerto Rico.", answer: true },
+                { question: "Venus tiene el día más largo.", answer: true },
+                { question: "Edvard Munch pintó El grito.", answer: true },
+                { question: "Argelia es el país más grande de África.", answer: true },
+                { question: "El símbolo químico del calcio es Ca.", answer: true },
+                { question: "Kingston es la capital de Jamaica.", answer: true },
+                { question: "Umberto Eco escribió El nombre de la rosa.", answer: true },
+                { question: "Microsoft se fundó en 1976.", answer: false }
+            ],
+            hard: [
+                { question: "El Tratado de Versalles se firmó en 1920.", answer: false },
+                { question: "El elemento químico más pesado que se encuentra naturalmente es el uranio.", answer: true },
+                { question: "Richard Wagner compuso El anillo del nibelungo.", answer: true },
+                { question: "La capital de Myanmar es Yangón.", answer: false },
+                { question: "Friedrich Nietzsche escribió Así habló Zaratustra.", answer: true },
+                { question: "El Muro de Berlín se construyó en 1962.", answer: false },
+                { question: "El Lago Baikal es el más profundo del mundo.", answer: true },
+                { question: "El Bosco pintó El jardín de las delicias.", answer: true },
+                { question: "La capital de Bután es Timbu.", answer: true },
+                { question: "Marcel Proust escribió En busca del tiempo perdido.", answer: true },
+                { question: "La Revolución Rusa ocurrió en 1918.", answer: false },
+                { question: "El rodio es el metal más raro en la corteza terrestre.", answer: true },
+                { question: "Igor Stravinsky compuso La consagración de la primavera.", answer: true },
+                { question: "La capital de Kiribati es Tarawa.", answer: true },
+                { question: "Platón escribió La república.", answer: true },
+                { question: "El Imperio Romano de Occidente cayó en 476.", answer: true },
+                { question: "El Yangtsé es el río más largo de Asia.", answer: true },
+                { question: "Pablo Picasso pintó Las señoritas de Avignon.", answer: true },
+                { question: "La capital de Nauru es Yaren.", answer: true },
+                { question: "James Joyce escribió Ulises.", answer: true },
+                { question: "La Guerra de los Cien Años comenzó en 1337.", answer: true },
+                { question: "El plutonio es el elemento con el número atómico más alto que se encuentra en la naturaleza.", answer: false },
+                { question: "Franz Liszt compuso Los preludios.", answer: true },
+                { question: "La capital de Tuvalu es Funafuti.", answer: true },
+                { question: "Immanuel Kant escribió Crítica de la razón pura.", answer: true },
+                { question: "La Batalla de Waterloo ocurrió en 1815.", answer: true },
+                { question: "La Antártida es el desierto más frío del mundo.", answer: true },
+                { question: "Rembrandt pintó La ronda de noche.", answer: true },
+                { question: "La capital de Palau es Ngerulmud.", answer: true },
+                { question: "James Joyce escribió Finnegans Wake.", answer: true },
+                { question: "La Revolución Francesa comenzó en 1789.", answer: true },
+                { question: "El rodio es el metal más caro del mundo.", answer: true },
+                { question: "Beethoven compuso Los cuartetos de cuerda.", answer: true },
+                { question: "La capital de San Marino es San Marino.", answer: true },
+                { question: "Jean-Jacques Rousseau escribió El contrato social.", answer: true },
+                { question: "La Peste Negra llegó a Europa en 1347.", answer: true },
+                { question: "El Lago Titicaca es el más alto del mundo.", answer: true },
+                { question: "Rembrandt pintó La lección de anatomía del Dr. Nicolaes Tulp.", answer: true },
+                { question: "La capital de Liechtenstein es Vaduz.", answer: true },
+                { question: "Franz Kafka escribió El castillo.", answer: true },
+                { question: "La Guerra de la Independencia de Estados Unidos comenzó en 1775.", answer: true },
+                { question: "El hidrógeno es el elemento químico más ligero.", answer: true },
+                { question: "Richard Strauss compuso Los poemas sinfónicos.", answer: true },
+                { question: "La capital de Mónaco es Mónaco.", answer: true },
+                { question: "Arthur Schopenhauer escribió El mundo como voluntad y representación.", answer: true },
+                { question: "La Batalla de las Termópilas ocurrió en 480 a.C.", answer: true },
+                { question: "El Río Misuri-Misisipi es el más largo de América del Norte.", answer: true },
+                { question: "Théodore Géricault pintó La balsa de la Medusa.", answer: true },
+                { question: "La capital de Etiopía es Adís Abeba.", answer: true },
+                { question: "Franz Kafka escribió El proceso.", answer: true }
+            ]
+        };
+
+        let currentTFDifficulty = null;
+        let currentTFIndex = -1;
+        let usedTFIndices = [];
+        let availableTFIndices = [];
+
+        function updateTFCounter() {
+            const counterElement = document.getElementById('tf-counterText');
+            if (!currentTFDifficulty) {
+                counterElement.textContent = 'Selecciona una dificultad';
+                return;
+            }
+            const remaining = availableTFIndices.length;
+            if (remaining === 0) {
+                counterElement.textContent = 'Todas las preguntas usadas - se reiniciará el ciclo';
+            } else if (remaining === 1) {
+                counterElement.textContent = '1 pregunta disponible';
+            } else {
+                counterElement.textContent = `${remaining} preguntas disponibles`;
+            }
+        }
+
+        function showRandomTrueFalse() {
+            if (!currentTFDifficulty) {
+                alert('Por favor selecciona una dificultad primero');
+                return;
+            }
+            
+            const questions = tfByDifficulty[currentTFDifficulty];
+            
+            // Si ya se usaron todas las preguntas, reiniciar
+            if (availableTFIndices.length === 0) {
+                availableTFIndices = Array.from({ length: questions.length }, (_, i) => i);
+                usedTFIndices = [];
+            }
+            
+            // Seleccionar un índice aleatorio de los disponibles
+            const randomIndex = Math.floor(Math.random() * availableTFIndices.length);
+            currentTFIndex = availableTFIndices[randomIndex];
+            
+            // Remover el índice de los disponibles y agregarlo a los usados
+            availableTFIndices.splice(randomIndex, 1);
+            usedTFIndices.push(currentTFIndex);
+            
+            // Actualizar el contador
+            updateTFCounter();
+            
+            // Mostrar la pregunta
+            const questionElement = document.getElementById('tf-question');
+            questionElement.textContent = questions[currentTFIndex].question;
+            questionElement.classList.remove('text-gray-500', 'dark:text-gray-400');
+            questionElement.classList.add('text-gray-900', 'dark:text-gray-50');
+            
+            // Ocultar el resultado anterior
+            const resultElement = document.getElementById('tf-result');
+            resultElement.classList.add('hidden');
+            resultElement.textContent = '';
+            
+            // Habilitar los botones
+            document.getElementById('tf-btnTrue').disabled = false;
+            document.getElementById('tf-btnFalse').disabled = false;
+        }
+
+        function answerTrueFalse(userAnswer) {
+            if (currentTFIndex === -1 || !currentTFDifficulty) return;
+            
+            const questions = tfByDifficulty[currentTFDifficulty];
+            const correctAnswer = questions[currentTFIndex].answer;
+            const isCorrect = userAnswer === correctAnswer;
+            
+            const resultElement = document.getElementById('tf-result');
+            resultElement.classList.remove('hidden');
+            resultElement.classList.add('fade-in');
+            
+            if (isCorrect) {
+                resultElement.textContent = `✅ ¡Correcto! La respuesta es ${correctAnswer ? 'Verdadero' : 'Falso'}.`;
+                resultElement.className = 'mt-6 text-lg md:text-xl font-semibold text-green-600 dark:text-green-400 p-4 bg-green-50 dark:bg-green-950 rounded-md border border-green-200 dark:border-green-800 text-center w-full fade-in';
+            } else {
+                resultElement.textContent = `❌ Incorrecto. La respuesta correcta es ${correctAnswer ? 'Verdadero' : 'Falso'}.`;
+                resultElement.className = 'mt-6 text-lg md:text-xl font-semibold text-red-600 dark:text-red-400 p-4 bg-red-50 dark:bg-red-950 rounded-md border border-red-200 dark:border-red-800 text-center w-full fade-in';
+            }
+            
+            // Deshabilitar los botones
+            document.getElementById('tf-btnTrue').disabled = true;
+            document.getElementById('tf-btnFalse').disabled = true;
+        }
+
+        // ========== JUEGO DESAFÍO CHILENO ==========
+        const challengeByDifficulty = {
+            easy: [
+                { type: "dicho", question: "¿Qué significa el dicho 'Al mal tiempo, buena cara'?", options: ["Mantener una actitud positiva frente a las dificultades", "Usar protector solar cuando hace sol", "Sonreír cuando llueve"], correct: 0 },
+                { type: "dicho", question: "¿Qué significa el dicho 'Más vale tarde que nunca'?", options: ["Mejor hacer algo tarde que no hacerlo", "Nunca llegar tarde", "Siempre llegar a tiempo"], correct: 0 },
+                { type: "dicho", question: "¿Qué significa 'Estar al aguaite'?", options: ["Estar atento o vigilante", "Estar en el agua", "Estar esperando agua"], correct: 0 },
+                { type: "dicho", question: "¿Qué significa 'Andar con la mona'?", options: ["Estar con resaca o medio curado", "Caminar con un mono", "Estar muy feliz"], correct: 0 },
+                { type: "dicho", question: "¿Qué significa 'Tirar la casa por la ventana'?", options: ["Gastar sin medida, especialmente en celebraciones", "Lanzar cosas por la ventana", "Limpiar la casa"], correct: 0 },
+                { type: "dicho", question: "¿Qué significa 'Quedarse en pana'?", options: ["Que el auto o aparato se echó a perder", "Quedarse sin amigos", "Quedarse sin dinero"], correct: 0 },
+                { type: "dicho", question: "¿Qué significa 'Hacer perro muerto'?", options: ["Irse sin pagar la cuenta", "Hacer una fiesta", "Comportarse mal"], correct: 0 },
+                { type: "multiple", question: "¿Cuál es el verdadero nombre de Gabriela Mistral?", options: ["Lucila Godoy Alcayaga", "Rosa Araneda", "Marcela Paz"], correct: 0 },
+                { type: "multiple", question: "¿Qué significa que una palta esté 'en su punto'?", options: ["Que está muy dura", "Que está perfecta para comer", "Que se puso negra"], correct: 1 },
+                { type: "multiple", question: "¿En qué ciudad se encuentra el reloj de flores más famoso de Chile?", options: ["Valparaíso", "Viña del Mar", "Pichilemu"], correct: 1 },
+                { type: "intruso", question: "¿Cuál NO pertenece al grupo de sándwiches chilenos?", options: ["Chacarero", "Barros Luco", "Ceviche", "Italiano"], correct: 2 },
+                { type: "intruso", question: "¿Cuál NO es una ciudad del sur de Chile?", options: ["Temuco", "Valdivia", "Iquique", "Osorno"], correct: 2 },
+                { type: "intruso", question: "¿Cuál NO es un modismo chileno para 'dinero'?", options: ["Luca", "Gamba", "Palo", "Peuquén"], correct: 3 },
+                { type: "siglas", question: "¿Qué significan las siglas JUNAEB?", answers: ["Junta Nacional de Auxilio Escolar y Becas"] },
+                { type: "siglas", question: "¿Qué significan las siglas FONASA?", answers: ["Fondo Nacional de Salud"] },
+                { type: "nombra", question: "Nombra 3 cuecas chilenas famosas", answers: ["La Consentida", "Adiós Santiago querido", "La rosa con el clavel", "Chicha de Curacaví", "El guatón Loyola", "La joya del Pacífico"] },
+                { type: "nombra", question: "Nombra 3 poetas chilenos famosos", answers: ["Pablo Neruda", "Gabriela Mistral", "Vicente Huidobro", "Nicanor Parra", "Gonzalo Rojas"] },
+                { type: "nombra", question: "Nombra 3 platos típicos chilenos", answers: ["Empanadas", "Cazuela", "Pastel de choclo", "Porotos granados", "Humitas", "Charquicán", "Curanto"] }
+            ],
+            medium: [
+                { type: "precio", question: "¿A cuánto equivalía originalmente 'una quina'?", options: ["$50", "$500", "$5.000"], correct: 1 },
+                { type: "precio", question: "¿Qué valor tiene el billete donde aparece Gabriela Mistral?", options: ["$2.000", "$5.000", "$10.000"], correct: 1 },
+                { type: "precio", question: "¿Qué valor tiene el billete donde aparece Pablo Neruda?", options: ["$2.000", "$5.000", "$10.000"], correct: 2 },
+                { type: "multiple", question: "¿En qué año fue declarada la cueca como danza nacional de Chile?", options: ["1810", "1979", "2010"], correct: 1 },
+                { type: "multiple", question: "¿Cuál es la ciudad donde vive Condorito?", options: ["Pelotillehue", "Santiago", "Valparaíso"], correct: 0 },
+                { type: "multiple", question: "¿Qué significa 'estar en la luna' en Chile?", options: ["Estar distraído", "Estar en el espacio", "Estar muy alto"], correct: 0 },
+                { type: "intruso", question: "¿Cuál NO es un club de fútbol chileno?", options: ["Colo-Colo", "Universidad de Chile", "Boca Juniors", "Universidad Católica"], correct: 2 },
+                { type: "intruso", question: "¿Cuál NO es un vino chileno típico?", options: ["Carmenère", "Cabernet Sauvignon", "Champagne", "Sauvignon Blanc"], correct: 2 },
+                { type: "intruso", question: "¿Cuál NO es una región de Chile?", options: ["Valparaíso", "Bío Bío", "Buenos Aires", "Araucanía"], correct: 2 },
+                { type: "siglas", question: "¿Qué significan las siglas SERNAC?", answers: ["Servicio Nacional del Consumidor"] },
+                { type: "siglas", question: "¿Qué significan las siglas CONAF?", answers: ["Corporación Nacional Forestal"] },
+                { type: "siglas", question: "¿Qué significan las siglas SII?", answers: ["Servicio de Impuestos Internos"] },
+                { type: "dicho", question: "¿Qué significa 'Ser un chancho'?", options: ["Alguien desordenado, sucio o que no cuida sus modales", "Alguien muy inteligente", "Alguien muy trabajador"], correct: 0 },
+                { type: "dicho", question: "¿Qué significa 'Ponerle el cascabel al gato'?", options: ["Atreverse a hacer algo difícil que nadie quiere hacer", "Jugar con gatos", "Hacer ruido"], correct: 0 },
+                { type: "dicho", question: "¿Qué significa 'Pasar gato por liebre'?", options: ["Engañar ofreciendo algo de menor calidad", "Cambiar animales", "Hacer un trueque"], correct: 0 },
+                { type: "nombra", question: "Nombra 3 clubes de fútbol chilenos", answers: ["Colo-Colo", "Universidad de Chile", "Universidad Católica", "Cobreloa", "O'Higgins", "Palestino"] },
+                { type: "nombra", question: "Nombra 3 cantantes chilenos", answers: ["Violeta Parra", "Víctor Jara", "Los Jaivas", "Los Prisioneros", "Mon Laferte", "Ana Tijoux"] },
+                { type: "nombra", question: "Nombra 3 productos de exportación de Chile", answers: ["Cobre", "Vino", "Salmón", "Frutas", "Celulosa", "Litio"] }
+            ],
+            hard: [
+                { type: "multiple", question: "¿En qué año se fundó la Universidad de Chile?", options: ["1842", "1920", "1950"], correct: 0 },
+                { type: "multiple", question: "¿Cuál es el verdadero nombre de Condorito?", options: ["Condorito", "Pedro", "No tiene nombre"], correct: 1 },
+                { type: "multiple", question: "¿Qué significa 'estar pato' en Chile?", options: ["Estar sin dinero", "Estar desnudo", "Estar cansado"], correct: 0 },
+                { type: "intruso", question: "¿Cuál NO es una batalla importante de la historia de Chile?", options: ["Batalla de Maipú", "Batalla de Waterloo", "Batalla de Rancagua", "Batalla de Chacabuco"], correct: 1 },
+                { type: "intruso", question: "¿Cuál NO es un premio Nobel chileno?", options: ["Gabriela Mistral", "Pablo Neruda", "Mario Vargas Llosa"], correct: 2 },
+                { type: "intruso", question: "¿Cuál NO es una especie endémica de Chile?", options: ["Huemul", "Pudú", "Canguro", "Chinchilla"], correct: 2 },
+                { type: "siglas", question: "¿Qué significan las siglas CORFO?", answers: ["Corporación de Fomento de la Producción"] },
+                { type: "siglas", question: "¿Qué significan las siglas ENAP?", answers: ["Empresa Nacional del Petróleo"] },
+                { type: "siglas", question: "¿Qué significan las siglas CODELCO?", answers: ["Corporación Nacional del Cobre de Chile"] },
+                { type: "siglas", question: "¿Qué significan las siglas SENCE?", answers: ["Servicio Nacional de Capacitación y Empleo"] },
+                { type: "precio", question: "¿Cuánto costaba originalmente un 'gambito'?", options: ["$100", "$1.000", "$10.000"], correct: 0 },
+                { type: "precio", question: "¿Qué valor tiene el billete donde aparece Arturo Prat?", options: ["$1.000", "$2.000", "$5.000"], correct: 0 },
+                { type: "dicho", question: "¿Qué significa 'Más perdido que el Teniente Bello'?", options: ["Estar muy desorientado o perdido", "Ser un militar famoso", "Estar en el ejército"], correct: 0 },
+                { type: "dicho", question: "¿Qué significa 'Más chileno que el poroto'?", options: ["Algo muy típico o característico de Chile", "Ser vegetariano", "Comer legumbres"], correct: 0 },
+                { type: "nombra", question: "Nombra 3 batallas importantes de la historia de Chile", answers: ["Batalla de Maipú", "Batalla de Rancagua", "Batalla de Chacabuco", "Batalla de Yungay", "Batalla de La Concepción"] },
+                { type: "nombra", question: "Nombra 3 movimientos literarios chilenos", answers: ["Generación del 38", "Generación del 50", "Generación del 87", "Criollismo"] },
+                { type: "nombra", question: "Nombra 3 arquitectos chilenos destacados", answers: ["Alejandro Aravena", "Mathias Klotz", "Cristián Undurraga", "Smiljan Radic"] }
+            ]
+        };
+
+        let currentChallengeDifficulty = null;
+        let currentChallengeIndex = -1;
+        let usedChallengeIndices = [];
+        let availableChallengeIndices = [];
+
+        function updateChallengeCounter() {
+            const counterElement = document.getElementById('challenge-counterText');
+            if (!currentChallengeDifficulty) {
+                counterElement.textContent = 'Selecciona una dificultad';
+                return;
+            }
+            const remaining = availableChallengeIndices.length;
+            if (remaining === 0) {
+                counterElement.textContent = 'Todas las preguntas usadas - se reiniciará el ciclo';
+            } else if (remaining === 1) {
+                counterElement.textContent = '1 desafío disponible';
+            } else {
+                counterElement.textContent = `${remaining} desafíos disponibles`;
+            }
+        }
+
+        function showRandomChallenge() {
+            if (!currentChallengeDifficulty) {
+                alert('Por favor selecciona una dificultad primero');
+                return;
+            }
+            
+            const challenges = challengeByDifficulty[currentChallengeDifficulty];
+            
+            // Si ya se usaron todas las preguntas, reiniciar
+            if (availableChallengeIndices.length === 0) {
+                availableChallengeIndices = Array.from({ length: challenges.length }, (_, i) => i);
+                usedChallengeIndices = [];
+            }
+            
+            // Seleccionar un índice aleatorio de los disponibles
+            const randomIndex = Math.floor(Math.random() * availableChallengeIndices.length);
+            currentChallengeIndex = availableChallengeIndices[randomIndex];
+            
+            // Remover el índice de los disponibles y agregarlo a los usados
+            availableChallengeIndices.splice(randomIndex, 1);
+            usedChallengeIndices.push(currentChallengeIndex);
+            
+            // Actualizar el contador
+            updateChallengeCounter();
+            
+            // Mostrar la pregunta
+            const questionElement = document.getElementById('challenge-question');
+            const challenge = challenges[currentChallengeIndex];
+            
+            if (challenge.type === 'multiple' || challenge.type === 'precio' || challenge.type === 'dicho') {
+                // Mostrar pregunta con opciones
+                let optionsHTML = challenge.options.map((opt, idx) => 
+                    `${String.fromCharCode(97 + idx)}) ${opt}`
+                ).join('<br>');
+                questionElement.innerHTML = `<div>${challenge.question}</div><div class="mt-4 text-lg text-left space-y-2">${optionsHTML}</div>`;
+            } else if (challenge.type === 'intruso') {
+                // Mostrar pregunta con opciones para encontrar el intruso
+                let optionsHTML = challenge.options.map((opt, idx) => 
+                    `${String.fromCharCode(97 + idx)}) ${opt}`
+                ).join('<br>');
+                questionElement.innerHTML = `<div>${challenge.question}</div><div class="mt-4 text-lg text-left space-y-2">${optionsHTML}</div>`;
+            } else {
+                // Pregunta normal
+                questionElement.textContent = challenge.question;
+            }
+            
+            questionElement.classList.remove('text-gray-500', 'dark:text-gray-400');
+            questionElement.classList.add('text-gray-900', 'dark:text-gray-50');
+            
+            // Ocultar la respuesta
+            const answerElement = document.getElementById('challenge-answer');
+            answerElement.classList.add('hidden');
+            answerElement.classList.remove('fade-in');
+            answerElement.textContent = '';
+            
+            // Habilitar el botón de respuesta
+            document.getElementById('challenge-btnAnswer').disabled = false;
+        }
+
+        function showChallengeAnswer() {
+            if (currentChallengeIndex === -1 || !currentChallengeDifficulty) return;
+            
+            const challenges = challengeByDifficulty[currentChallengeDifficulty];
+            const challenge = challenges[currentChallengeIndex];
+            const answerElement = document.getElementById('challenge-answer');
+            
+            let answerHTML = '';
+            
+            if (challenge.type === 'siglas' || challenge.type === 'nombra') {
+                // Respuestas directas
+                answerHTML = `<div class="text-left"><strong>Respuesta${challenge.answers.length > 1 ? 's' : ''}:</strong><br><div class="mt-2 space-y-1">${challenge.answers.map((ans, idx) => `${idx + 1}. ${ans}`).join('<br>')}</div></div>`;
+            } else if (challenge.type === 'multiple' || challenge.type === 'dicho') {
+                // Opción múltiple o dicho - mostrar la correcta
+                const correctAnswer = challenge.options[challenge.correct];
+                answerHTML = `<div class="text-left"><strong>Respuesta correcta:</strong><br><div class="mt-2">${String.fromCharCode(97 + challenge.correct)}) ${correctAnswer}</div></div>`;
+            } else if (challenge.type === 'intruso') {
+                // El intruso
+                const intruso = challenge.options[challenge.correct];
+                answerHTML = `<div class="text-left"><strong>El intruso es:</strong><br><div class="mt-2 font-semibold">${intruso}</div></div>`;
+            } else if (challenge.type === 'precio') {
+                // Precio histórico
+                const correctAnswer = challenge.options[challenge.correct];
+                answerHTML = `<div class="text-left"><strong>Respuesta correcta:</strong><br><div class="mt-2 font-semibold">${correctAnswer}</div></div>`;
+            }
+            
+            answerElement.innerHTML = answerHTML;
+            answerElement.classList.remove('hidden');
+            answerElement.classList.add('fade-in');
+        }
+    </script>
+</body>
+</html>
+
